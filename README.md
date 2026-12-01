@@ -31,7 +31,7 @@ Supabase를 연결하기 전에는 예시 글이 표시되고, 관리자 저장�
    ```
 
 5. 공개 회원가입은 끄는 것을 권장합니다(Authentication 설정의 신규 가입 허용 해제). 가입한 사용자가 있어도 `admins`에 없으면 글을 쓸 수 없습니다.
-6. `.env.example`을 `.env.local`로 복사하고 Project URL과 anon(또는 publishable) 키를 입력합니다. **service_role/secret 키는 넣지 마세요.**
+6. `.env.example`을 `.env`로 복사하고(이미 `.env`가 있으면 덮어쓰지 않습니다) Project URL과 anon(또는 publishable) 키를 입력합니다. **service_role/secret 키는 넣지 마세요.**
 7. 개발 서버를 다시 시작하고(`npm run start`라면 다시 빌드) `/admin/login`에서 로그인합니다.
 
 ### 연결 후 확인
@@ -51,7 +51,7 @@ Supabase를 연결하기 전에는 예시 글이 표시되고, 관리자 저장�
 
 ## 환경변수
 
-`.env.example`을 참고하세요. 배포할 때는 호스팅 서비스에 같은 값을 등록합니다.
+로컬 환경변수 파일은 `.env` 하나만 사용합니다. `.env.local`은 만들지 마세요. 있으면 `.env`보다 우선 적용됩니다. 항목은 `.env.example`을 참고하세요. 배포할 때는 호스팅 서비스에 같은 값을 등록합니다.
 
 ## 캐시와 URL 처리
 
