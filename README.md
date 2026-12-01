@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 해결노트
 
-## Getting Started
+Next.js(App Router) + Supabase 블로그입니다. 검색엔진(Google, 네이버)이 글을 잘 수집하도록 구성했습니다.
 
-First, run the development server:
+## 실행 방법
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+프로덕션 확인:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm run start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Supabase를 연결하기 전에는 예시 글이 표시되고, 관리자 저장은 동작하지 않으며, 모든 페이지에 `noindex`가 붙습니다.
 
-## Learn More
+## Supabase 연결
 
-To learn more about Next.js, take a look at the following resources:
+1. Supabase 프로젝트를 만듭니다.
+2. **SQL Editor**에서 `supabase/schema.sql` 전체를 실행합니다. 테이블, 트리거, 접근 권한, `post-images` 저장소가 만들어집니다.
+3. **Authentication > Users**에서 관리자 계정(이메일, 비밀번호)을 만듭니다.
+4. SQL Editor에서 이메일을 바꿔 실행합니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```sql
+   insert into public.admins (user_id)
+   select id from auth.users where email = 'admin@example.com';
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. 공개 회원가입은 끄는 것을 권장합니다(Authentication 설정의 신규 가입 허용 해제). 가입한 사용자가 있어도 `admins`에 없으면 글을 쓸 수 없습니다.
+6. `.env.example`을 `.env.local`로 복사하고 Project URL과 anon(또는 publishable) 키를 입력합니다. **service_role/secret 키는 넣지 마세요.**
+7. 개발 서버를 다시 시작하고(`npm run start`라면 다시 빌드) `/admin/login`에서 로그인합니다.
 
-## Deploy on Vercel
+### 연결 후 확인
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- [ ] 로그인하면 글 관리 화면이 열린다
+- [ ] 초안을 저장하면 홈에 보이지 않고, 글 주소는 404다
+- [ ] 공개로 저장하면 홈, 카테고리, `/sitemap.xml`, `/rss.xml`에 바로 나타난다
+- [ ] 대표 이미지와 본문 이미지가 업로드되고 화면에 표시된다
+- [ ] 공개한 글의 slug를 바꾸면 이전 주소가 301로 이동한다
+- [ ] 글을 삭제하면 해당 주소가 404가 된다
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 글 작성 규칙
+
+- 본문은 Markdown입니다. 제목은 `##` → `###` 순서로 씁니다. `#`은 `h2`로 표시합니다.
+- 이미지는 관리자 화면에서 업로드합니다. 설명(alt)이 없거나 외부 주소인 이미지는 저장되지 않습니다.
+- 원시 HTML은 표시되지 않습니다.
+
+## 환경변수
+
+`.env.example`을 참고하세요. 배포할 때는 호스팅 서비스에 같은 값을 등록합니다.
+
+## 캐시와 URL 처리
+
+- `cacheComponents`를 사용하므로 `export const revalidate` 대신 `'use cache'` + `cacheLife('hours')`를 씁니다(`lib/posts.ts`). 1시간 주기로 갱신하고, 관리자 화면에서 저장하거나 삭제하면 즉시 만료합니다.
+- Supabase 대시보드에서 직접 수정한 내용은 캐시 때문에 늦게 반영될 수 있습니다.
+- `proxy.ts`가 글 요청마다 `resolve_slug`를 한 번 호출해 301과 404를 결정합니다. 조회에 실패하면 요청을 그대로 통과시킵니다.
+- 카테고리 주소가 바뀌어도 자동 리다이렉트는 없습니다.
+
+## 배포
+
+1. 호스팅 서비스에 환경변수를 등록합니다. `NEXT_PUBLIC_SITE_URL`은 실제 주소(`https://...`)여야 합니다. 비어 있으면 canonical, sitemap, RSS가 `localhost`를 가리킵니다.
+2. `NEXT_PUBLIC_*` 값을 바꾸면 다시 빌드합니다.
+3. 도메인이 정해지기 전에는 검색엔진 등록을 미룹니다. 임시 주소로 등록하면 도메인을 바꿀 때 주소를 옮기는 작업이 필요합니다.
+4. 사이트명을 바꾸면 기본 공유 이미지 `public/og-default.png`도 원하는 이미지로 교체합니다(1200×630).
+
+## 검색엔진 등록
+
+`https://내도메인.com`을 실제 도메인으로 바꿔 사용합니다.
+
+### Google Search Console
+
+1. URL 접두어 속성을 추가하고 **HTML 태그** 확인 방식을 선택합니다.
+2. 태그의 `content` 값만 `GOOGLE_SITE_VERIFICATION`에 넣고 다시 배포한 뒤 확인합니다.
+3. **Sitemaps** 메뉴에 `https://내도메인.com/sitemap.xml`을 제출합니다.
+
+### 네이버 서치어드바이저
+
+1. 사이트를 등록하고 **HTML 태그** 소유 확인을 선택합니다.
+2. `content` 값만 `NAVER_SITE_VERIFICATION`에 넣고 다시 배포한 뒤 확인합니다.
+3. **요청 > 사이트맵 제출**: `https://내도메인.com/sitemap.xml`
+4. **요청 > RSS 제출**: `https://내도메인.com/rss.xml`
+
+## 배포 후 SEO 확인 목록
+
+- [ ] `/robots.txt`: 전체 허용, `/admin` 차단, sitemap이 실제 도메인
+- [ ] `/sitemap.xml`: 홈, 카테고리, 공개 글만 있고 `localhost`가 없음
+- [ ] `/rss.xml`: 최신 글 최대 20개, 브라우저에서 XML 오류 없음
+- [ ] 글의 "페이지 소스 보기": 본문, `<title>`, description, canonical이 HTML에 있음
+- [ ] 글 소스에 `noindex`가 없음 (있으면 Supabase 환경변수 누락 확인)
+- [ ] `og:type`이 `article`, `og:image`와 발행일이 있고 이미지 주소가 열림
+- [ ] 글의 `h1`이 하나이고 본문은 `h2`, `h3` 순서
+- [ ] Google [리치 결과 테스트](https://search.google.com/test/rich-results)와 [Schema 검사기](https://validator.schema.org/)에서 BlogPosting 오류 없음
+- [ ] 상태 코드: 정상 글 200, 없는 글 404, 이전 slug 301
+
+  ```powershell
+  curl.exe -I https://내도메인.com/blog/글-slug
+  ```
+
+- [ ] 네이버 로봇 응답에도 제목과 메타태그가 `<head>`에 있음
+
+  ```powershell
+  curl.exe -A "Yeti/1.1" https://내도메인.com/blog/글-slug
+  ```
+
+- [ ] Search Console **URL 검사**와 서치어드바이저 **웹 페이지 최적화/수집 요청**에서 대표 글 확인
+- [ ] 휴대전화에서 가로 스크롤 없이 읽히고, 긴 코드 블록은 블록 안에서만 스크롤됨
+
+검색 등록은 수집을 돕는 절차이며 노출 시점이나 순위를 보장하지 않습니다.
