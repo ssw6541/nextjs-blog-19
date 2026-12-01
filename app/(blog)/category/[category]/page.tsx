@@ -33,11 +33,13 @@ export default async function CategoryPage({ params }: PageProps<"/category/[cat
   if (posts.length === 0) notFound();
 
   return (
-    <>
-      <h1 className="text-2xl font-bold">{categoryLabel(category)}</h1>
+    <div className="box">
+      <h1 className="border-b-2 border-accent px-4 py-3 text-lg font-bold sm:px-6">
+        {categoryLabel(category)} <span className="text-accent">({posts.length})</span>
+      </h1>
       {posts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}
-    </>
+    </div>
   );
 }

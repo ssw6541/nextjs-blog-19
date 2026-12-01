@@ -1,38 +1,34 @@
 import Link from "next/link";
-import { getCategories } from "@/lib/posts";
-import { categoryPath, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
-import { categoryLabel } from "@/lib/slug";
+import { Sidebar } from "@/components/Sidebar";
+import { getPublishedPosts } from "@/lib/posts";
+import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 
 export default async function BlogLayout({ children }: LayoutProps<"/">) {
-  const categories = await getCategories();
+  const posts = await getPublishedPosts();
 
   return (
-    <>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <Link href="/" className="text-lg font-bold">
+    <div className="flex flex-1 flex-col bg-canvas">
+      <header className="border-b border-line bg-surface">
+        <div className="mx-auto max-w-5xl px-4 py-8 text-center sm:py-10">
+          <Link href="/" className="text-2xl font-bold sm:text-3xl">
             {SITE_NAME}
           </Link>
-          <nav aria-label="카테고리">
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {categories.map((category) => (
-                <li key={category}>
-                  <Link href={categoryPath(category)} className="hover:underline">
-                    {categoryLabel(category)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <p className="mt-2 text-sm break-keep text-muted">{SITE_DESCRIPTION}</p>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">{children}</main>
-      <footer className="border-t border-line px-4 py-6 text-center text-sm text-muted">
-        <p>{SITE_DESCRIPTION}</p>
+      <div className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 content-start gap-4 px-4 py-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
+        {/* 본문을 HTML에서 먼저 두고, 넓은 화면에서만 사이드바를 왼쪽에 놓는다. */}
+        <main className="min-w-0 lg:col-start-2 lg:row-start-1">{children}</main>
+        <aside className="space-y-4 lg:col-start-1 lg:row-start-1">
+          <Sidebar posts={posts} />
+        </aside>
+      </div>
+      <footer className="border-t border-line bg-surface px-4 py-6 text-center text-sm text-muted">
+        <p>© {SITE_NAME}</p>
         <a href="/rss.xml" className="underline">
           RSS
         </a>
       </footer>
-    </>
+    </div>
   );
 }

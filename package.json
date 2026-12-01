@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "auto-post": "node --env-file-if-exists=.env scripts/auto-post/index.mjs",
+    "auto-post:preview": "node --env-file-if-exists=.env scripts/auto-post/index.mjs --dry-run"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

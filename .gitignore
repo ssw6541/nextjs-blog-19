@@ -43,3 +43,6 @@ next-env.d.ts
 
 # supabase cli
 supabase/.temp/
+
+# auto-post preview
+/auto-post-output/

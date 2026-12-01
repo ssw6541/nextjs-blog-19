@@ -49,6 +49,48 @@ Supabase를 연결하기 전에는 예시 글이 표시되고, 관리자 저장�
 - 이미지는 관리자 화면에서 업로드합니다. 설명(alt)이 없거나 외부 주소인 이미지는 저장되지 않습니다.
 - 원시 HTML은 표시되지 않습니다.
 
+## 자동 발행 (12시간마다)
+
+GitHub Actions([.github/workflows/auto-post.yml](.github/workflows/auto-post.yml))가 한국 시간 09:17, 21:17에 `사진-이야기` 카테고리에 글을 발행합니다. EXAONE이 글을 쓰고, Pixabay 사진을 Supabase 저장소에 옮겨 씁니다.
+
+- 구성: 서론(대표 이미지, 제목, 글) → 본론 3개(이미지, 소제목, 글) → 결론(이미지, 제목, 글). 각 글은 공백 포함 200~300자입니다.
+- 글자 수, 구성, 서론 첫 문장의 질문 여부, 핵심 낱말 반복, 제목 중복을 검사합니다. 초안이 5번 안에 통과하지 못하면 발행하지 않고 실행이 실패합니다.
+- 통과한 초안은 EXAONE이 편집자 역할로 한 번 더 고칩니다. 고친 글이 3번 안에 검사를 통과하지 못하면 초안을 사용합니다.
+- 말투, 주제 분야, 분량은 [scripts/auto-post/config.mjs](scripts/auto-post/config.mjs)에서 바꿉니다. 오래 안 쓴 분야부터 돌아갑니다.
+- 글의 사실 여부는 자동으로 검사하지 않습니다. 발행된 글은 `/admin`에서 확인하고 고칠 수 있습니다.
+
+### 준비
+
+1. [EXAONE API](https://docs.exaone.ai/en/docs/quick-start)와 [Pixabay](https://pixabay.com/api/docs/)에서 API 키를 발급받습니다.
+2. GitHub 저장소의 **Settings > Secrets and variables > Actions**에 등록합니다.
+
+   | 구분 | 이름 | 값 |
+   |---|---|---|
+   | Secret | `EXAONE_API_KEY` | EXAONE API 키 |
+   | Secret | `PIXABAY_API_KEY` | Pixabay API 키 |
+   | Secret | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | `admins`에 등록된 계정 |
+   | Secret | `REVALIDATE_SECRET` | 직접 만든 긴 무작위 문자열 |
+   | Variable | `NEXT_PUBLIC_SUPABASE_URL` | Supabase Project URL |
+   | Variable | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon 키 (service_role 금지) |
+   | Variable | `NEXT_PUBLIC_SITE_URL` | 배포한 사이트 주소 |
+   | Variable(선택) | `EXAONE_BASE_URL`, `EXAONE_MODEL`, `EXAONE_REASONING_EFFORT` | 기본값 `https://api.exaone.ai/v1`, `k-exaone_v2.5`, `low`. 다른 호스팅이 추론 강도를 지원하지 않으면 `none` |
+
+3. 호스팅 서비스(Vercel)에도 같은 `REVALIDATE_SECRET`을 등록하고 다시 배포합니다. 발행 직후 홈, sitemap, RSS를 갱신하는 데 씁니다. `ADMIN_EMAIL`, `ADMIN_PASSWORD`는 Vercel에 넣지 않습니다.
+
+무작위 문자열은 `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`로 만들 수 있습니다.
+
+### 실행
+
+1. 변경 내용을 기본 브랜치(`main`)에 푸시합니다. 예약 실행은 기본 브랜치의 워크플로만 동작합니다.
+2. **Actions > 자동 글 발행 > Run workflow**를 `dry_run`을 켠 채 실행합니다. 실행 요약에서 미리보기를 확인합니다. 미리보기는 발행하지 않지만 API는 호출합니다.
+3. 결과가 괜찮으면 `dry_run`을 끄고 한 번 실행해 실제 발행을 확인합니다.
+
+로컬에서는 `.env`에 같은 값을 넣고 `npm run auto-post:preview`로 미리 볼 수 있습니다(Node 24 이상). `npm run auto-post`는 **실제로 발행**합니다.
+
+- 예약 실행은 GitHub 사정에 따라 늦어지거나 빠질 수 있습니다.
+- 공개 저장소는 60일 동안 활동이 없으면 예약 실행이 꺼집니다. Actions 화면에서 다시 켭니다.
+- 멈추려면 Actions 화면에서 워크플로를 **Disable** 합니다.
+
 ## 환경변수
 
 로컬 환경변수 파일은 `.env` 하나만 사용합니다. `.env.local`은 만들지 마세요. 있으면 `.env`보다 우선 적용됩니다. 항목은 `.env.example`을 참고하세요. 배포할 때는 호스팅 서비스에 같은 값을 등록합니다.

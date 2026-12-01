@@ -7,6 +7,9 @@
   --muted: #5f6368;
   --line: #e5e7eb;
   --soft: #f3f4f6;
+  --canvas: #f2f4f5;
+  --surface: #ffffff;
+  --accent: #047a45;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -16,6 +19,9 @@
     --muted: #a1a7b0;
     --line: #2a2f37;
     --soft: #1b1f26;
+    --canvas: #0b0d10;
+    --surface: #14171c;
+    --accent: #2fbf71;
   }
 }
 
@@ -24,6 +30,9 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
 }
 
 body {
@@ -34,6 +43,11 @@ body {
 }
 
 @layer components {
+  .box {
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
   .post-content {
     line-height: 1.8;
     overflow-wrap: break-word;
@@ -45,6 +59,13 @@ body {
     margin-top: 2.5rem;
     font-size: 1.5rem;
     font-weight: 700;
+  }
+  .post-content hr {
+    margin-top: 2.5rem;
+    border-color: var(--line);
+  }
+  .post-content hr + * {
+    margin-top: 2.5rem;
   }
   .post-content h3 {
     margin-top: 2rem;

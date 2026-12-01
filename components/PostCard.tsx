@@ -9,11 +9,11 @@ import type { PostSummary } from "@/lib/types";
 export function PostCard({ post }: { post: PostSummary }) {
   const date = publishedDate(post);
   return (
-    <article className="border-b border-line py-6">
+    <article className="border-b border-line px-4 py-5 last:border-b-0 sm:px-6">
       <Link href={postPath(post.slug)} className="group flex flex-col-reverse gap-4 sm:flex-row">
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl font-semibold break-keep group-hover:underline">{post.title}</h2>
-          <p className="mt-2 line-clamp-2 text-muted">{post.excerpt}</p>
+          <h2 className="text-lg font-semibold break-keep group-hover:text-accent">{post.title}</h2>
+          <p className="mt-2 line-clamp-2 text-sm text-muted">{post.excerpt}</p>
           <p className="mt-3 text-sm text-muted">
             {categoryLabel(post.category)} · <time dateTime={date}>{formatDate(date)}</time>
           </p>

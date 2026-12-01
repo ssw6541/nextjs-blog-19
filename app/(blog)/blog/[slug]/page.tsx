@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CategoryPostList } from "@/components/CategoryPostList";
 import { JsonLd } from "@/components/JsonLd";
 import { PostContent } from "@/components/PostContent";
 import { formatDate, publishedDate } from "@/lib/format";
 import { isAllowedImageUrl } from "@/lib/images";
-import { getPostBySlug, getPublishedPosts } from "@/lib/posts";
+import { getPostBySlug, getPostsByCategory, getPublishedPosts } from "@/lib/posts";
 import { alternatesFor } from "@/lib/seo";
 import { absoluteUrl, categoryPath, DEFAULT_OG_IMAGE, postPath, SITE_NAME } from "@/lib/site";
 import { categoryLabel, normalizeParam } from "@/lib/slug";
@@ -57,67 +58,71 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const post = await getPostBySlug(normalizeParam((await params).slug));
   if (!post) notFound();
 
+  const categoryPosts = await getPostsByCategory(post.category);
   const url = absoluteUrl(postPath(post.slug));
   const date = publishedDate(post);
   const organization = { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") };
 
   return (
-    <article>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BlogPosting",
-          headline: post.title,
-          description: post.excerpt,
-          image: [absoluteUrl(post.thumbnail || DEFAULT_OG_IMAGE)],
-          datePublished: date,
-          dateModified: post.updated_at,
-          url,
-          mainEntityOfPage: { "@type": "WebPage", "@id": url },
-          author: organization,
-          publisher: organization,
-          articleSection: categoryLabel(post.category),
-          keywords: post.tags.join(", "),
-          inLanguage: "ko-KR",
-        }}
-      />
-      <header className="mb-8">
-        <Link href={categoryPath(post.category)} className="text-sm text-muted hover:underline">
-          {categoryLabel(post.category)}
-        </Link>
-        <h1 className="mt-2 text-3xl leading-snug font-bold break-keep">{post.title}</h1>
-        <p className="mt-3 text-sm text-muted">
-          <time dateTime={date}>{formatDate(date)}</time>
-          {formatDate(post.updated_at) !== formatDate(date) && (
-            <>
-              {" "}
-              · 수정 <time dateTime={post.updated_at}>{formatDate(post.updated_at)}</time>
-            </>
-          )}
-        </p>
-      </header>
-      {post.thumbnail && isAllowedImageUrl(post.thumbnail) && (
-        <div className="relative mb-8 aspect-video overflow-hidden rounded-lg">
-          <Image
-            src={post.thumbnail}
-            alt={post.title}
-            fill
-            preload
-            sizes="(min-width: 768px) 736px, 100vw"
-            className="object-cover"
-          />
-        </div>
-      )}
-      <PostContent content={post.content} />
-      {post.tags.length > 0 && (
-        <ul aria-label="태그" className="mt-10 flex flex-wrap gap-2 text-sm text-muted">
-          {post.tags.map((tag) => (
-            <li key={tag} className="rounded-full border border-line px-3 py-1">
-              #{tag}
-            </li>
-          ))}
-        </ul>
-      )}
-    </article>
+    <>
+      <article className="box px-4 py-6 sm:px-8 sm:py-8">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "BlogPosting",
+            headline: post.title,
+            description: post.excerpt,
+            image: [absoluteUrl(post.thumbnail || DEFAULT_OG_IMAGE)],
+            datePublished: date,
+            dateModified: post.updated_at,
+            url,
+            mainEntityOfPage: { "@type": "WebPage", "@id": url },
+            author: organization,
+            publisher: organization,
+            articleSection: categoryLabel(post.category),
+            keywords: post.tags.join(", "),
+            inLanguage: "ko-KR",
+          }}
+        />
+        <header className="mb-8 border-b border-line pb-5">
+          <Link href={categoryPath(post.category)} className="text-sm font-bold text-accent hover:underline">
+            {categoryLabel(post.category)}
+          </Link>
+          <h1 className="mt-2 text-2xl leading-snug font-bold break-keep sm:text-3xl">{post.title}</h1>
+          <p className="mt-3 text-sm text-muted">
+            <time dateTime={date}>{formatDate(date)}</time>
+            {formatDate(post.updated_at) !== formatDate(date) && (
+              <>
+                {" "}
+                · 수정 <time dateTime={post.updated_at}>{formatDate(post.updated_at)}</time>
+              </>
+            )}
+          </p>
+        </header>
+        {post.thumbnail && isAllowedImageUrl(post.thumbnail) && (
+          <div className="relative mb-8 aspect-video overflow-hidden rounded-lg">
+            <Image
+              src={post.thumbnail}
+              alt={post.title}
+              fill
+              preload
+              sizes="(min-width: 768px) 736px, 100vw"
+              className="object-cover"
+            />
+          </div>
+        )}
+        <PostContent content={post.content} />
+        {post.tags.length > 0 && (
+          <ul aria-label="태그" className="mt-10 flex flex-wrap gap-2 text-sm text-muted">
+            {post.tags.map((tag) => (
+              <li key={tag} className="rounded-full border border-line px-3 py-1">
+                #{tag}
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
+    <CategoryPostList category={post.category} posts={categoryPosts} currentId={post.id} />
+    </>
   );
 }

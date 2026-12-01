@@ -128,4 +128,5 @@ create policy "관리자 이미지 관리" on storage.objects
 -- 관리자 등록: Authentication > Users에서 계정을 만든 뒤,
 -- 아래 이메일을 바꾸고 주석을 풀어 실행합니다.
 -- insert into public.admins (user_id)
--- select id from auth.users where email = 'admin@example.com';
+-- select id from auth.users where email = 'admin@example.com'
+-- on conflict (user_id) do nothing; -- 이미 등록돼 있어도 오류가 나지 않습니다.
