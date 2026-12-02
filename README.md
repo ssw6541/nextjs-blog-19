@@ -1,6 +1,6 @@
-# 해결노트
+# 정보노트
 
-Next.js(App Router) + Supabase 블로그입니다. 검색엔진(Google, 네이버)이 글을 잘 수집하도록 구성했습니다.
+분야를 가리지 않고 마이너한 정보를 집약하는 블로그입니다. Next.js(App Router) + Supabase로 만들었습니다. 검색엔진(Google, 네이버)이 글을 잘 수집하도록 구성했습니다.
 
 ## 실행 방법
 
@@ -38,7 +38,7 @@ Supabase를 연결하기 전에는 예시 글이 표시되고, 관리자 저장�
 
 - [ ] 로그인하면 글 관리 화면이 열린다
 - [ ] 초안을 저장하면 홈에 보이지 않고, 글 주소는 404다
-- [ ] 공개로 저장하면 홈, 카테고리, `/sitemap.xml`, `/rss.xml`에 바로 나타난다
+- [ ] 공개로 저장하면 홈, 카테고리, `/sitemap.xml`에 바로 나타난다
 - [ ] 대표 이미지와 본문 이미지가 업로드되고 화면에 표시된다
 - [ ] 공개한 글의 slug를 바꾸면 이전 주소가 301로 이동한다
 - [ ] 글을 삭제하면 해당 주소가 404가 된다
@@ -51,12 +51,12 @@ Supabase를 연결하기 전에는 예시 글이 표시되고, 관리자 저장�
 
 ## 자동 발행 (12시간마다)
 
-GitHub Actions([.github/workflows/auto-post.yml](.github/workflows/auto-post.yml))가 한국 시간 09:17, 21:17에 `사진-이야기` 카테고리에 글을 발행합니다. EXAONE이 글을 쓰고, Pixabay 사진을 Supabase 저장소에 옮겨 씁니다.
+GitHub Actions([.github/workflows/auto-post.yml](.github/workflows/auto-post.yml))가 한국 시간 09:17, 21:17에 마이너한 정보 글을 발행합니다. 그림 작법, 운동 요령, 희귀 동물, 해외 상식, 역사 등 분야를 돌아가며 쓰고, 분야마다 카테고리가 따로 만들어집니다. EXAONE이 글을 쓰고, Pixabay 사진을 Supabase 저장소에 옮겨 씁니다.
 
 - 구성: 서론(대표 이미지, 제목, 글) → 본론 3개(이미지, 소제목, 글) → 결론(이미지, 제목, 글). 각 글은 공백 포함 200~300자입니다.
 - 글자 수, 구성, 서론 첫 문장의 질문 여부, 핵심 낱말 반복, 제목 중복을 검사합니다. 초안이 5번 안에 통과하지 못하면 발행하지 않고 실행이 실패합니다.
 - 통과한 초안은 EXAONE이 편집자 역할로 한 번 더 고칩니다. 고친 글이 3번 안에 검사를 통과하지 못하면 초안을 사용합니다.
-- 말투, 주제 분야, 분량은 [scripts/auto-post/config.mjs](scripts/auto-post/config.mjs)에서 바꿉니다. 오래 안 쓴 분야부터 돌아갑니다.
+- 말투, 주제 분야(추가는 `THEMES`에 항목 하나), 분량은 [scripts/auto-post/config.mjs](scripts/auto-post/config.mjs)에서 바꿉니다. 오래 안 쓴 분야부터 돌아갑니다.
 - 글의 사실 여부는 자동으로 검사하지 않습니다. 발행된 글은 `/admin`에서 확인하고 고칠 수 있습니다.
 
 ### 준비
@@ -75,7 +75,7 @@ GitHub Actions([.github/workflows/auto-post.yml](.github/workflows/auto-post.yml
    | Variable | `NEXT_PUBLIC_SITE_URL` | 배포한 사이트 주소 |
    | Variable(선택) | `EXAONE_BASE_URL`, `EXAONE_MODEL`, `EXAONE_REASONING_EFFORT` | 기본값 `https://api.exaone.ai/v1`, `k-exaone_v2.5`, `low`. 다른 호스팅이 추론 강도를 지원하지 않으면 `none` |
 
-3. 호스팅 서비스(Vercel)에도 같은 `REVALIDATE_SECRET`을 등록하고 다시 배포합니다. 발행 직후 홈, sitemap, RSS를 갱신하는 데 씁니다. `ADMIN_EMAIL`, `ADMIN_PASSWORD`는 Vercel에 넣지 않습니다.
+3. 호스팅 서비스(Vercel)에도 같은 `REVALIDATE_SECRET`을 등록하고 다시 배포합니다. 발행 직후 홈, sitemap을 갱신하는 데 씁니다. `ADMIN_EMAIL`, `ADMIN_PASSWORD`는 Vercel에 넣지 않습니다.
 
 무작위 문자열은 `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`로 만들 수 있습니다.
 
@@ -104,7 +104,7 @@ GitHub Actions([.github/workflows/auto-post.yml](.github/workflows/auto-post.yml
 
 ## 배포
 
-1. 호스팅 서비스에 환경변수를 등록합니다. `NEXT_PUBLIC_SITE_URL`은 실제 주소(`https://...`)여야 합니다. 비어 있으면 canonical, sitemap, RSS가 `localhost`를 가리킵니다.
+1. 호스팅 서비스에 환경변수를 등록합니다. `NEXT_PUBLIC_SITE_URL`은 실제 주소(`https://...`)여야 합니다. 비어 있으면 canonical, sitemap이 `localhost`를 가리킵니다.
 2. `NEXT_PUBLIC_*` 값을 바꾸면 다시 빌드합니다.
 3. 도메인이 정해지기 전에는 검색엔진 등록을 미룹니다. 임시 주소로 등록하면 도메인을 바꿀 때 주소를 옮기는 작업이 필요합니다.
 4. 사이트명을 바꾸면 기본 공유 이미지 `public/og-default.png`도 원하는 이미지로 교체합니다(1200×630).
@@ -124,13 +124,12 @@ GitHub Actions([.github/workflows/auto-post.yml](.github/workflows/auto-post.yml
 1. 사이트를 등록하고 **HTML 태그** 소유 확인을 선택합니다.
 2. `content` 값만 `NAVER_SITE_VERIFICATION`에 넣고 다시 배포한 뒤 확인합니다.
 3. **요청 > 사이트맵 제출**: `https://내도메인.com/sitemap.xml`
-4. **요청 > RSS 제출**: `https://내도메인.com/rss.xml`
 
 ## 배포 후 SEO 확인 목록
 
 - [ ] `/robots.txt`: 전체 허용, `/admin` 차단, sitemap이 실제 도메인
 - [ ] `/sitemap.xml`: 홈, 카테고리, 공개 글만 있고 `localhost`가 없음
-- [ ] `/rss.xml`: 최신 글 최대 20개, 브라우저에서 XML 오류 없음
+- [ ] `/rss.xml`이 404이고 페이지 어디에도 RSS 링크가 없음
 - [ ] 글의 "페이지 소스 보기": 본문, `<title>`, description, canonical이 HTML에 있음
 - [ ] 글 소스에 `noindex`가 없음 (있으면 Supabase 환경변수 누락 확인)
 - [ ] `og:type`이 `article`, `og:image`와 발행일이 있고 이미지 주소가 열림

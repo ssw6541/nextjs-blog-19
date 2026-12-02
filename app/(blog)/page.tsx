@@ -14,9 +14,9 @@ export default async function HomePage() {
   return (
     <>
       <div className="box">
-        <h1 className="border-b-2 border-accent px-4 py-3 text-lg font-bold sm:px-6">최신 글</h1>
+        <h1 className="border-b-2 border-accent px-4 py-3 text-lg font-bold sm:px-6">새로 정리한 정보</h1>
         {posts.length === 0 && (
-          <p className="px-4 py-8 text-muted sm:px-6">아직 공개된 글이 없습니다.</p>
+          <p className="px-4 py-8 text-muted sm:px-6">아직 정리된 정보가 없습니다.</p>
         )}
         {posts.slice(0, LATEST_COUNT).map((post) => (
           <PostCard key={post.id} post={post} />

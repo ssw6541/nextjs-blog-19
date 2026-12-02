@@ -25,9 +25,6 @@ export default async function BlogLayout({ children }: LayoutProps<"/">) {
       </div>
       <footer className="border-t border-line bg-surface px-4 py-6 text-center text-sm text-muted">
         <p>© {SITE_NAME}</p>
-        <a href="/rss.xml" className="underline">
-          RSS
-        </a>
       </footer>
     </div>
   );

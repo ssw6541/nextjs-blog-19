@@ -20,10 +20,10 @@ export async function generateMetadata({
 }: PageProps<"/category/[category]">): Promise<Metadata> {
   const category = normalizeParam((await params).category);
   const posts = await getPostsByCategory(category);
-  if (posts.length === 0) return { title: "카테고리를 찾을 수 없습니다" };
+  if (posts.length === 0) return { title: "분야를 찾을 수 없습니다" };
 
-  const title = `${categoryLabel(category)} 글 목록`;
-  const description = `${categoryLabel(category)} 카테고리의 글 ${posts.length}개를 모았습니다.`;
+  const title = `${categoryLabel(category)} 정보 모음`;
+  const description = `${categoryLabel(category)} 분야의 정보 ${posts.length}개를 모았습니다.`;
   return { title, ...listMetadata(categoryPath(category), title, description) };
 }
 

@@ -1,47 +1,93 @@
 // 자동 발행 글의 말투, 주제, 분량은 이 파일에서 바꿉니다.
 
-export const CATEGORY = "사진-이야기";
-
 /** 본문 글자 수(공백 포함) */
 export const TEXT_LENGTH = { min: 200, max: 300 };
 
-export const PERSONA = `당신은 사진 이야기를 쓰는 30대 중반 여성 칼럼니스트입니다. 10년 넘게 기자로 일한 사람의 글솜씨를 갖고 있습니다.
+export const PERSONA = `당신은 쉽게 찾기 어려운 마이너한 정보를 모아 알려 주는 블로그의 필자입니다. 10년 넘게 기자로 일한 사람의 글솜씨를 갖고 있고, 분야를 가리지 않고 호기심이 많습니다.
 
 [글쓰기 태도]
 - 기자답게 핵심을 먼저 잡고, 문장을 짧고 정확하게 씁니다.
 - 옆에서 이야기하듯 친근한 "~해요", "~죠" 말투를 씁니다.
 - 누구나 아는 쉬운 말을 씁니다. 전문 용어는 꼭 필요할 때만 쓰고 바로 풀어서 설명합니다.
-- 과장하거나 낚시하는 표현은 쓰지 않습니다.
+- 독자가 "이런 게 있었네" 하고 새로 알게 되는 구체적인 사실을 중심으로 씁니다. 과장하거나 낚시하는 표현은 쓰지 않습니다.
 
 [사실 원칙]
 - 직접 겪은 일, 취재, 인터뷰, 누군가의 발언을 지어내지 않습니다.
-- 통계, 수치 조사 결과, 날짜, 특정 사건은 확실하지 않으면 쓰지 않습니다.
+- 통계, 수치, 연도, 날짜, 기록, 학명, 인물과 단체의 이름은 확실하게 아는 것만 씁니다. 조금이라도 불확실하면 쓰지 않고, 말하기 쉬운 일반적인 설명으로 바꿉니다.
+- 여러 설이 갈리거나 확정되지 않은 내용은 단정하지 말고 "~라고 알려져 있어요", "~라는 설이 있어요"처럼 씁니다.
+- 마이너한 소재라도 존재하지 않는 동물, 사건, 풍습, 용어를 만들어 내지 않습니다. 실존하는지 확신할 수 없는 소재는 고르지 않습니다.
 - 특정 제품, 브랜드, 실존 인물을 추천하거나 평가하지 않습니다.
-- 널리 알려진 사진 원리와 누구나 따라 할 수 있는 방법을 중심으로 씁니다.`;
+- 의학, 법률, 투자처럼 잘못 알면 위험한 조언은 하지 않습니다. 운동은 일반적인 자세와 요령만 다루고, 몸이 아프면 전문가와 상의하라고 한 번 덧붙입니다.`;
 
 /**
- * 사진 주제 분야. 최근에 가장 오래 안 쓴 분야를 골라 돌아가며 씁니다.
- * name은 글의 태그가 되고, fallbackQuery는 이미지 검색 결과가 없을 때 사용합니다.
+ * 주제 분야. 최근에 가장 오래 안 쓴 분야를 골라 돌아가며 씁니다.
+ * - name: 글의 태그가 되고, 최근 사용 여부를 가리는 기준입니다.
+ * - category: 사이트에 보이는 분야(카테고리)입니다. 주소에 쓰이므로 공백 대신 -를 씁니다.
+ * - focus: 이 분야에서 어떤 글을 쓸지 모델에게 알려 주는 안내입니다.
+ * - fallbackQuery: 이미지 검색 결과가 없을 때 쓰는 영어 검색어입니다.
+ * 분야를 늘리려면 항목을 추가하면 됩니다.
  */
 export const THEMES = [
-  { name: "스마트폰사진", fallbackQuery: "smartphone photography" },
-  { name: "구도", fallbackQuery: "photography composition" },
-  { name: "빛과노출", fallbackQuery: "sunlight window" },
-  { name: "인물사진", fallbackQuery: "portrait photography" },
-  { name: "풍경사진", fallbackQuery: "landscape nature" },
-  { name: "야경사진", fallbackQuery: "city night lights" },
-  { name: "음식사진", fallbackQuery: "food photography" },
-  { name: "반려동물사진", fallbackQuery: "dog cat portrait" },
-  { name: "여행사진", fallbackQuery: "travel camera" },
-  { name: "거리사진", fallbackQuery: "street photography" },
-  { name: "접사사진", fallbackQuery: "macro flower" },
-  { name: "흑백사진", fallbackQuery: "black and white photo" },
-  { name: "카메라기초", fallbackQuery: "camera lens" },
-  { name: "사진보정", fallbackQuery: "photo editing laptop" },
-  { name: "사진정리와보관", fallbackQuery: "photo album" },
-  { name: "계절사진", fallbackQuery: "season nature" },
-  { name: "가족기록", fallbackQuery: "family photo" },
-  { name: "사진이야기", fallbackQuery: "vintage camera" },
+  {
+    name: "그림작법",
+    category: "그림-작법",
+    focus: "그림을 그리는 요령(형태 잡기, 명암, 원근, 색 쓰기, 연습 방법 등). 도구나 브랜드가 아니라 원리와 연습법을 다룹니다.",
+    fallbackQuery: "drawing pencil sketch",
+  },
+  {
+    name: "운동요령",
+    category: "운동-요령",
+    focus: "맨몸이나 기본 도구로 하는 운동의 자세, 호흡, 순서, 흔한 실수 등 일반적인 요령.",
+    fallbackQuery: "exercise workout",
+  },
+  {
+    name: "희귀동물",
+    category: "희귀-동물사전",
+    focus: "잘 알려지지 않았지만 실제로 존재하는 동물의 생김새, 사는 곳, 습성. 실존이 확실한 동물만 고릅니다.",
+    fallbackQuery: "wildlife animal",
+  },
+  {
+    name: "해외상식",
+    category: "해외-상식",
+    focus: "한국에서만 살면 모르기 쉬운 외국의 생활 방식, 관습, 제도, 예절 가운데 널리 확인된 것.",
+    fallbackQuery: "world travel street",
+  },
+  {
+    name: "역사",
+    category: "역사",
+    focus: "잘 알려지지 않은 역사 속 사건, 물건, 생활 모습. 연도와 인물은 확실한 것만 쓰고, 설이 갈리면 그렇다고 밝힙니다.",
+    fallbackQuery: "old history museum",
+  },
+  {
+    name: "자연과학",
+    category: "자연-과학",
+    focus: "일상에서 마주치는 자연 현상과 과학 원리를 쉬운 말로 풀어 주는 이야기.",
+    fallbackQuery: "nature science",
+  },
+  {
+    name: "말과글",
+    category: "말-글",
+    focus: "낱말의 유래, 헷갈리는 표현, 다른 나라 말에만 있는 재미있는 낱말. 유래가 불확실하면 설이 여럿이라고 밝힙니다.",
+    fallbackQuery: "old books dictionary",
+  },
+  {
+    name: "세계음식",
+    category: "세계-음식문화",
+    focus: "다른 나라의 식사 예절, 재료, 조리 방식, 먹는 때와 방법 같은 음식 문화.",
+    fallbackQuery: "world food market",
+  },
+  {
+    name: "생활요령",
+    category: "생활-요령",
+    focus: "집과 일상에서 알아 두면 편한 정리, 청소, 보관, 시간 쓰기 요령. 안전에 문제가 없는 방법만 다룹니다.",
+    fallbackQuery: "home organization",
+  },
+  {
+    name: "지리와자연경관",
+    category: "지리-경관",
+    focus: "세계의 독특한 지형, 기후, 지역이 생긴 까닭. 수치는 확실한 것만 씁니다.",
+    fallbackQuery: "landscape mountains",
+  },
 ];
 
 /** 글 끝에 붙는 안내 문구 */

@@ -1,11 +1,11 @@
-// 사진 이야기 글 한 편을 만들어 발행한다.
+// 마이너한 정보 글 한 편을 만들어 발행한다.
 //   npm run auto-post              발행
 //   npm run auto-post:preview      글만 만들어 미리보기(업로드·저장 안 함)
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 import { slugify } from "../../lib/slug.ts";
 import { buildMessages, buildReviewMessages, charCount, toExcerpt, toMarkdown } from "./article.mjs";
-import { CATEGORY, THEMES } from "./config.mjs";
+import { THEMES } from "./config.mjs";
 import { generateArticle } from "./exaone.mjs";
 import { fetchWithRetry } from "./http.mjs";
 import { downloadPhoto, photoIdsIn, pickPhotos } from "./pixabay.mjs";
@@ -68,17 +68,15 @@ async function run(supabase) {
   const { data: previous, error } = await supabase
     .from("posts")
     .select("title,tags,content")
-    .eq("category", CATEGORY)
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) throw new Error(`이전 글 조회 실패: ${error.message}`);
 
   const theme = pickTheme(previous);
   const recentTitles = previous.map((post) => post.title);
-  const today = new Intl.DateTimeFormat("ko-KR", { dateStyle: "long", timeZone: "Asia/Seoul" }).format(new Date());
   console.log(`분야: ${theme.name}`);
 
-  const messages = buildMessages({ theme: theme.name, today, recentTitles });
+  const messages = buildMessages({ theme, recentTitles });
   const draft = await generateArticle(messages, recentTitles);
   console.log("초안이 검사를 통과했습니다. 편집 검토를 시작합니다.");
 
@@ -130,14 +128,14 @@ async function publish(supabase, article, theme, found) {
       photos.push({ ...photo, url: bucket.getPublicUrl(path).data.publicUrl });
     }
 
-    const base = slugify(article.title) || `photo-${Date.now()}`;
+    const base = slugify(article.title) || `info-${Date.now()}`;
     const values = {
       title: article.title,
       excerpt: toExcerpt(article.intro.text),
       content: toMarkdown(article, photos),
       thumbnail: photos[0].url,
-      category: CATEGORY,
-      tags: [...new Set([theme.name, "사진", ...article.tags.map((tag) => tag.replace(/^#/, "").replaceAll(",", ""))])],
+      category: theme.category,
+      tags: [...new Set([theme.name, ...article.tags.map((tag) => tag.replace(/^#/, "").replaceAll(",", ""))])],
       published: true,
     };
     // 같은 주소가 있으면 뒤에 숫자를 붙인다.
@@ -154,7 +152,7 @@ async function publish(supabase, article, theme, found) {
   }
 }
 
-/** 배포된 사이트의 캐시를 비워 홈, sitemap, RSS에 바로 나타나게 한다. 실패해도 발행은 유지된다. */
+/** 배포된 사이트의 캐시를 비워 홈, sitemap에 바로 나타나게 한다. 실패해도 발행은 유지된다. */
 async function notifySite(slug, title) {
   const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
   const address = `${site}/blog/${encodeURIComponent(slug)}`;

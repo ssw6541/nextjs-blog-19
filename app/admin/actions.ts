@@ -106,7 +106,7 @@ export async function savePost(_state: FormState, formData: FormData): Promise<F
     };
   }
 
-  // 글, 목록, 카테고리, sitemap, RSS 캐시를 모두 만료시킨다.
+  // 글, 목록, 카테고리, sitemap 캐시를 모두 만료시킨다.
   updateTag(POSTS_TAG);
   redirect("/admin");
 }

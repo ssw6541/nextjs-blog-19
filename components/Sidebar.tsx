@@ -25,13 +25,10 @@ export function Sidebar({ posts }: { posts: PostSummary[] }) {
         </div>
         <p className="mt-3 font-bold">{SITE_NAME}</p>
         <p className="mt-2 text-sm break-keep text-muted">{SITE_DESCRIPTION}</p>
-        <a href="/rss.xml" className="mt-3 inline-block text-sm text-muted underline">
-          RSS 구독
-        </a>
       </section>
 
-      <nav aria-label="카테고리" className="box">
-        <p className={boxTitle}>카테고리</p>
+      <nav aria-label="분야" className="box">
+        <p className={boxTitle}>분야</p>
         <ul className="py-2 text-sm">
           <li>
             <Link href="/" className="block px-4 py-1.5 hover:text-accent">
