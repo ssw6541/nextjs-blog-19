@@ -2,7 +2,7 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 ).replace(/\/+$/, "");
 
-export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "정보노트";
+export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "오늘의 정보노트";
 
 export const SITE_DESCRIPTION =
   process.env.NEXT_PUBLIC_SITE_DESCRIPTION ||
