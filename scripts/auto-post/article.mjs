@@ -97,7 +97,19 @@ export function parseArticle(raw) {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
   if (start < 0 || end <= start) throw new Error("응답에 JSON 객체가 없습니다.");
-  return JSON.parse(text.slice(start, end + 1));
+  const json = text.slice(start, end + 1);
+  try {
+    return JSON.parse(json);
+  } catch (error) {
+    // EXAONE이 sections 배열을 닫는 ]를 빠뜨리는 경우가 있어 한 번만 보정해 본다.
+    const repaired = json.replace(/\}(\s*,\s*"conclusion"\s*:)/, "}]$1");
+    if (repaired === json) throw error;
+    try {
+      return JSON.parse(repaired);
+    } catch {
+      throw error;
+    }
+  }
 }
 
 const clean = (value) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
